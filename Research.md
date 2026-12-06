@@ -34,3 +34,7 @@ Use a small self-authored library with source withheld from the analysis stage. 
 ## 4. How to extend this research
 
 Start from existing functioning implementations and concrete phenomena. Follow [Operational2](https://github.com/JadanPoll/FKEN.REA_CaseStudies/blob/main/Operational2.md), [Operational2B](https://github.com/JadanPoll/FKEN.REA_CaseStudies/blob/main/Operational2B.md) and [Operation2Bminor](https://github.com/JadanPoll/FKEN.REA_CaseStudies/blob/main/Operation2Bminor.md). Record evidence, assumptions, failed alternatives and reproducible artifacts. Questions should be recognizable as belonging to this project, non-obvious and curiosity-generating; do not turn the survey into a generic topic inventory. No experiments have been executed as part of this initial survey.
+
+## 5. Live semantic execution heatmaps
+
+[LiveHeatmap](LiveHeatmap/) — play a game while actual source coverage updates, then extend the observation and display pipeline to arbitrary authorized native executables. Distinguish frequency, coverage, execution time, and inferred semantic role. The first native C/gcov prototype is tested; binary-only dynamic instrumentation and semantic classification are research directions.

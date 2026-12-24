@@ -11,7 +11,20 @@ python3 serve.py --self-test
 python3 serve.py
 ```
 
-Open http://127.0.0.1:8765/ on the same machine. Arrow keys/buttons move the player; collect the star; Play produces repeated idle frames. Reset resets the game, not coverage. Restart the server for a fresh coverage run. This is a local native process, not a GitHub Pages/iPad-only demo.
+Open http://localhost:8765/ on the same machine. Arrow keys/buttons move the player; collect the star; Play produces repeated idle frames. Reset resets the game, not coverage. Restart the server for a fresh coverage run. This is a local native process, not a GitHub Pages/iPad-only demo.
+
+## Run it with Twitch chat
+
+This turns the prototype into a small audience challenge: chat collectively steers the game toward **80% cumulative executable-line coverage**. The stream operator runs the local server and keeps its page open in the broadcast scene. Each accepted chat message is one key (`w`, `a`, `s`, `d`, or `r`); inputs are put in a bounded FIFO queue and run one at a time. A viewer can submit at most one accepted input every 750 ms. The on-screen feed and queue count show which inputs were accepted. The game reset key leaves coverage intact.
+
+Twitch setup, once per app:
+
+1. Register a Twitch developer application as a **Public** client and set its OAuth redirect URL to exactly `http://localhost:8765/`.
+2. Start the server and open `http://localhost:8765/` (use `localhost`, not `127.0.0.1`, for the OAuth redirect).
+3. Enter the app's Client ID, choose whether this computer should retain the refresh token, and select **Connect**. Authorize the `user:read:chat` scope as the channel account whose chat will control the game.
+4. Add this page to the stream scene. Viewers type a single key character into Twitch chat.
+
+The browser uses Twitch EventSub WebSockets for `channel.chat.message`; no Twitch client secret is placed in the page. If refresh-token retention is enabled, the refresh token is stored in this browser's local storage so the local stream page can reconnect after a reload. **Disconnect** removes it. Keep the page open in the broadcast machine; its local Python server owns the game process and cumulative gcov data. Restarting that server starts a new coverage run. This first Twitch slice targets the included self-authored C game and measures line coverage, not branch coverage or an arbitrary Twitch game.
 
 The executable is built in a temporary directory with GCC --coverage -O0 -g. At each game step it dumps real counters and resets in-memory counters; the next dump merges into the cumulative gcda file. The server reads gcov JSON after the dump acknowledgement and computes deltas. No fabricated trace, sampling or manually incremented coverage counters. The browser is only a controller and viewer. All files are local; server binds to loopback. The deliberately slow snapshot approach is useful for a small turn-based game, not a production 60 FPS tracer.
 

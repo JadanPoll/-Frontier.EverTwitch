@@ -12,6 +12,7 @@
   let reconnectDelay = 1000;
   let refreshTimer = null;
   let refreshInFlight = null;
+  const sockets = new Set();
   const seenMessages = new Set();
   const lastInputByChatter = new Map();
 
@@ -114,6 +115,7 @@
     const previous = socket;
     const current = new WebSocket(url);
     socket = current;
+    sockets.add(current);
     current.onopen = () => {
       reconnectDelay = 1000;
     };
@@ -139,6 +141,7 @@
     };
     current.onerror = () => window.EverTwitch.setChatState('Twitch chat connection error.', true);
     current.onclose = () => {
+      sockets.delete(current);
       if (socket !== current || manuallyDisconnected || !accessToken) return;
       window.EverTwitch.setChatState('Twitch chat connection lost; reconnecting…', true);
       reconnectTimer = setTimeout(() => connectEventSub('wss://eventsub.wss.twitch.tv/ws', false), reconnectDelay);
@@ -173,7 +176,8 @@
     manuallyDisconnected = true;
     clearTimeout(reconnectTimer);
     clearTimeout(refreshTimer);
-    if (socket) socket.close();
+    for (const activeSocket of sockets) activeSocket.close();
+    sockets.clear();
     socket = null;
     accessToken = '';
     broadcasterId = '';
@@ -203,7 +207,14 @@
   async function finishOAuthRedirect() {
     const params = new URLSearchParams(location.search);
     const code = params.get('code');
-    if (!code) return false;
+    if (!code) {
+      if (params.has('error')) {
+        const reason = params.get('error_description') || params.get('error');
+        history.replaceState(null, '', location.pathname);
+        throw new Error(`Twitch authorization was not completed: ${reason}`);
+      }
+      return false;
+    }
     const expectedState = sessionStorage.getItem('evertwitch_oauth_state');
     const receivedState = params.get('state');
     const verifier = sessionStorage.getItem('evertwitch_oauth_verifier');
@@ -256,6 +267,7 @@
   });
   $('disconnectTwitch').addEventListener('click', () => {
     stopSocket();
+    refreshToken = '';
     localStorage.removeItem('evertwitch_refresh_token');
     $('rememberTwitch').checked = false;
     window.EverTwitch.setChatState('Disconnected.');

@@ -15,7 +15,7 @@ Open http://localhost:8765/ on the same machine. Arrow keys/buttons move the pla
 
 ## Run it with Twitch chat
 
-This turns the prototype into a small audience challenge: chat collectively steers the game toward **80% cumulative executable-line coverage**. The stream operator runs the local server and keeps its page open in the broadcast scene. Each accepted chat message is one key (`w`, `a`, `s`, `d`, or `r`); inputs are put in a bounded FIFO queue and run one at a time. A viewer can submit at most one accepted input every 750 ms. The on-screen feed and queue count show which inputs were accepted. The game reset key leaves coverage intact.
+This turns the prototype into a small audience challenge: chat collectively steers the game past **80% cumulative executable-line coverage**. The stream operator runs the local server and keeps its page open in the broadcast scene. Each accepted chat message is one key (`w`, `a`, `s`, `d`, or `r`); inputs are put in a bounded FIFO queue and run one at a time. A viewer can submit at most one accepted input every 750 ms. The on-screen feed and queue count show which inputs were accepted. The game reset key leaves coverage intact.
 
 Twitch setup, once per app:
 

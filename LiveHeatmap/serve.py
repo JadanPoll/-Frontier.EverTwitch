@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = (ROOT / 'game.c').read_text()
@@ -93,10 +94,13 @@ def serve(s, port):
             self.wfile.write(body)
 
         def do_GET(self):
-            if self.path == '/':
+            path = urlsplit(self.path).path
+            if path == '/':
                 self.reply((ROOT / 'index.html').read_bytes(), 'text/html; charset=utf-8')
-            elif self.path == '/source':
+            elif path == '/source':
                 self.reply(json.dumps(SOURCE.splitlines()).encode(), 'application/json')
+            elif path == '/twitch.js':
+                self.reply((ROOT / 'twitch.js').read_bytes(), 'text/javascript; charset=utf-8')
             else:
                 self.send_error(404)
 
@@ -120,7 +124,7 @@ def serve(s, port):
             pass
 
     with HTTPServer(('127.0.0.1', port), Handler) as server:
-        print(f'Open http://127.0.0.1:{port}/ (Ctrl-C to stop)', flush=True)
+        print(f'Open http://localhost:{port}/ (Ctrl-C to stop)', flush=True)
         server.serve_forever()
 
 

@@ -89,6 +89,7 @@
     if (!users.data || !users.data.length) throw new Error('Twitch did not return the authorized account.');
     const broadcaster = users.data[0];
     broadcasterId = broadcaster.id;
+    $('clientId').dataset.channel = broadcaster.display_name;
     window.EverTwitch.setChatState(`Connecting to ${broadcaster.display_name} chat…`);
     manuallyDisconnected = false;
     connectEventSub('wss://eventsub.wss.twitch.tv/ws', false);
@@ -150,15 +151,22 @@
     const id = event.message_id;
     if (!id || seenMessages.has(id)) return;
     seenMessages.add(id);
-    if (seenMessages.size > 2000) seenMessages.clear();
+    if (seenMessages.size > 2000) seenMessages.delete(seenMessages.values().next().value);
     const text = event.message.text.trim().toLowerCase();
     if (text.length !== 1 || !commandKeys.has(text)) return;
     const chatter = event.chatter_user_login || event.chatter_user_name || 'viewer';
+    const chatterId = event.chatter_user_id || chatter;
     const now = Date.now();
-    const previous = lastInputByChatter.get(chatter) || 0;
+    const previous = lastInputByChatter.get(chatterId) || 0;
     if (now - previous < 750) return;
     if (!window.EverTwitch.queueChatCommand(text, chatter)) return;
-    lastInputByChatter.set(chatter, now);
+    lastInputByChatter.set(chatterId, now);
+    if (lastInputByChatter.size > 5000) {
+      for (const [userId, timestamp] of lastInputByChatter) {
+        if (now - timestamp > 15 * 60_000) lastInputByChatter.delete(userId);
+      }
+      while (lastInputByChatter.size > 6000) lastInputByChatter.delete(lastInputByChatter.keys().next().value);
+    }
   }
 
   function stopSocket() {
